@@ -4,12 +4,14 @@
  */
 package com.mycompany.cbras_ecommerce.persistencia;
 
+import com.mycompany.cbras_ecommerce.modelo.Direccion;
 import com.mycompany.cbras_ecommerce.modelo.Usuario;
 import com.mycompany.cbras_ecommerce.util.ConexionBD;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -18,6 +20,46 @@ import java.util.List;
  * @author Alberto Jimenez
  */
 public class UsuarioDAO {
+
+    public boolean registrarConDireccion(Usuario u, String calle, String ciudad, String estado, String cp) {
+        String sqlUser = "INSERT INTO usuarios (nombre, correo, password, rol, estado) VALUES (?, ?, ?, ?, ?)";
+        String sqlDir = "INSERT INTO direcciones (usuario_id, calle, ciudad, estado, codigo_postal) VALUES (?, ?, ?, ?, ?)";
+
+        try (Connection con = ConexionBD.obtenerConexion()) {
+            con.setAutoCommit(false);
+
+            try (PreparedStatement psU = con.prepareStatement(sqlUser, Statement.RETURN_GENERATED_KEYS)) {
+                psU.setString(1, u.getNombre());
+                psU.setString(2, u.getCorreo());
+                psU.setString(3, u.getPassword());
+                psU.setString(4, u.getRol());
+                psU.setString(5, u.getEstado());
+                psU.executeUpdate();
+
+                ResultSet rs = psU.getGeneratedKeys();
+                if (rs.next()) {
+                    int idRecienCreado = rs.getInt(1);
+
+                    try (PreparedStatement psD = con.prepareStatement(sqlDir)) {
+                        psD.setInt(1, idRecienCreado);
+                        psD.setString(2, calle);
+                        psD.setString(3, ciudad);
+                        psD.setString(4, estado);
+                        psD.setString(5, cp);
+                        psD.executeUpdate();
+                    }
+                }
+                con.commit();
+                return true;
+            } catch (SQLException e) {
+                con.rollback();
+                e.printStackTrace();
+                return false;
+            }
+        } catch (Exception e) {
+            return false;
+        }
+    }
 
     public Usuario validar(String correo, String password) {
         String sql = "SELECT * FROM usuarios WHERE correo = ? AND password = ?";
@@ -106,5 +148,56 @@ public class UsuarioDAO {
             e.printStackTrace();
             return false;
         }
+    }
+
+    public boolean actualizarPerfil(int idUsuario, String nombre, String calle, String ciudad, String estado, String cp) {
+        String sqlUser = "UPDATE usuarios SET nombre = ? WHERE id_usuario = ?";
+        String sqlDir = "UPDATE direcciones SET calle = ?, ciudad = ?, estado = ?, codigo_postal = ? WHERE usuario_id = ?";
+
+        try (Connection con = ConexionBD.obtenerConexion()) {
+            con.setAutoCommit(false);
+
+            try (PreparedStatement psU = con.prepareStatement(sqlUser); PreparedStatement psD = con.prepareStatement(sqlDir)) {
+
+                psU.setString(1, nombre);
+                psU.setInt(2, idUsuario);
+                psU.executeUpdate();
+
+                psD.setString(1, calle);
+                psD.setString(2, ciudad);
+                psD.setString(3, estado);
+                psD.setString(4, cp);
+                psD.setInt(5, idUsuario);
+                psD.executeUpdate();
+
+                con.commit();
+                return true;
+            } catch (SQLException e) {
+                con.rollback();
+                e.printStackTrace();
+                return false;
+            }
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    public Direccion obtenerDireccionPorUsuario(int idUsuario) {
+        String sql = "SELECT * FROM direcciones WHERE usuario_id = ?";
+        try (Connection con = ConexionBD.obtenerConexion(); PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setInt(1, idUsuario);
+            ResultSet rs = ps.executeQuery();
+            if (rs.next()) {
+                Direccion d = new Direccion();
+                d.setCalle(rs.getString("calle"));
+                d.setCiudad(rs.getString("ciudad"));
+                d.setEstado(rs.getString("estado"));
+                d.setCodigoPostal(rs.getString("codigo_postal"));
+                return d;
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return null;
     }
 }

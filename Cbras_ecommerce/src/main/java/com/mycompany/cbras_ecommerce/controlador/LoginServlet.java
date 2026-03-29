@@ -84,13 +84,13 @@ public class LoginServlet extends HttpServlet {
 
         if (user != null) {
             HttpSession session = request.getSession();
-            session.setAttribute("usuarioLogueado", user); // Objeto para el perfil del usuario
+            session.setAttribute("usuarioLogueado", user);
 
             if ("ADMIN".equals(user.getRol())) {
-                session.setAttribute("adminLogueado", user); // Requisito para el AdminFiltro
+                session.setAttribute("adminLogueado", user);
                 response.sendRedirect("admin.jsp");
             } else {
-                response.sendRedirect("index.jsp"); // Usuario normal
+                response.sendRedirect("index.jsp");
             }
         } else {
             request.setAttribute("error", "Credenciales incorrectas");

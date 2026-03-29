@@ -1,4 +1,3 @@
-drop database Cbras_db;
 CREATE DATABASE IF NOT EXISTS Cbras_db;
 use Cbras_db;
 

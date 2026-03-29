@@ -46,7 +46,7 @@
                         <button type="submit" class="btn-login">Iniciar Sesión</button>
 
                         <div class="login-links">
-                            <a href="registro.html">Registrarse</a>
+                            <a href="registro.jsp">Registrarse</a>
                             <a href="index.html" style="margin-top: 10px; color: var(--gray-text);">Regresar al inicio</a>
                         </div>
                     </form>
