@@ -1,0 +1,80 @@
+@import url(global.css);
+
+.estado-badge {
+    padding:.3rem .8rem;
+    border-radius:20px;
+    font-size:.75rem;
+    font-weight:600;
+}
+.estado-Pendiente  {
+    background:#fef3c7;
+    color:#92400e;
+}
+.estado-Enviado    {
+    background:#dbeafe;
+    color:#1e40af;
+}
+.estado-Entregado  {
+    background:#d1fae5;
+    color:#065f46;
+}
+.pedido-card {
+    background:#fff;
+    border-radius:8px;
+    box-shadow:0 1px 4px rgba(0,0,0,.07);
+    padding:1.25rem;
+    margin-bottom:1rem;
+    cursor:pointer;
+    transition:box-shadow .2s;
+    border-left:4px solid #e5e7eb;
+}
+.pedido-card:hover {
+    box-shadow:0 4px 12px rgba(0,0,0,.1);
+    border-left-color: var(--primary);
+}
+.pedido-header {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:.5rem;
+}
+.pedido-meta  {
+    color:#6b7280;
+    font-size:.85rem;
+    margin-top:.4rem;
+}
+.modal-backdrop {
+    display:none;
+    position:fixed;
+    inset:0;
+    background:rgba(0,0,0,.5);
+    z-index:200;
+    align-items:center;
+    justify-content:center;
+}
+.modal-backdrop.show {
+    display:flex;
+}
+.modal {
+    background:#fff;
+    border-radius:12px;
+    padding:2rem;
+    max-width:520px;
+    width:90%;
+    max-height:80vh;
+    overflow-y:auto;
+}
+.modal-header {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:1.5rem;
+}
+.detail-line {
+    display:flex;
+    justify-content:space-between;
+    padding:.45rem 0;
+    border-bottom:1px solid #f3f4f6;
+    font-size:.9rem;
+}

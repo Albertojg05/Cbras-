@@ -1,9 +1,62 @@
-<%-- any content can be specified here e.g.: --%>
-<div class="top-icons">
-    <a href="perfil.jsp" title="Perfil"><img
-            src="https://www.pngall.com/wp-content/uploads/5/User-Profile-PNG-Free-Download.png"></a>
-    <a href="login.jsp" title="Cerrar Sesión"><img
-            src="https://tse1.mm.bing.net/th/id/OIP.SvKmcbRgMDdRA9Hb2_YZigHaHa?rs=1&pid=ImgDetMain&o=7&rm=3"></a>
+<%-- Fragmento: header.jspf --%>
+<%@page import="com.mycompany.cbras_ecommerce.util.JwtHelper"%>
+<div class="header-brand">
+    <a href="index.jsp" class="brand-link">
+        <img src="styles/img/logo.svg" alt="Cbras+" class="brand-logo">
+        <span class="brand-name">Cbras+</span>
+    </a>
 </div>
-<hr>
-
+<div class="header-search">
+    <form action="catalogo.jsp" method="GET" class="search-form-header">
+        <input type="text" name="nombre" placeholder="Buscar productos..."
+               value="<%= request.getParameter("nombre") != null ? request.getParameter("nombre") : "" %>"
+               class="search-input-header">
+        <button type="submit" class="search-btn-header">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                 stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+            </svg>
+        </button>
+    </form>
+</div>
+<div class="header-actions">
+    <% if (JwtHelper.isAuthenticated(request)) { %>
+        <a href="carrito.jsp" class="header-btn carrito-btn" title="Mi Carrito">
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
+                 stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/>
+                <path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/>
+            </svg>
+            <span class="carrito-badge" id="carritoCount" style="display:none;">0</span>
+        </a>
+        <a href="perfil.jsp" class="header-btn user-btn" title="Mi perfil">
+            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
+                 stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                <circle cx="12" cy="7" r="4"/>
+            </svg>
+            <span class="header-username"><%= JwtHelper.getNombre(request) %></span>
+        </a>
+        <a href="Logout" class="header-btn logout-btn" title="Cerrar sesi&oacute;n">
+            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
+                 stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+                <polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>
+            </svg>
+        </a>
+    <% } else { %>
+        <a href="login.jsp"    class="header-btn login-btn">Iniciar sesi&oacute;n</a>
+        <a href="registro.jsp" class="header-btn register-btn">Registrarse</a>
+    <% } %>
+</div>
+<script>
+(function(){
+    fetch('Carrito')
+        .then(function(r){ return r.ok ? r.json() : []; })
+        .then(function(items){
+            var n = items.reduce(function(a,i){ return a+i.cantidad; },0);
+            var b = document.getElementById('carritoCount');
+            if(b && n>0){ b.textContent=n; b.style.display='flex'; }
+        }).catch(function(){});
+})();
+</script>

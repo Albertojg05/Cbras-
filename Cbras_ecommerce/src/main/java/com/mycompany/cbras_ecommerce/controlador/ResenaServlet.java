@@ -1,105 +1,74 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/JSP_Servlet/Servlet.java to edit this template
- */
 package com.mycompany.cbras_ecommerce.controlador;
 
 import com.mycompany.cbras_ecommerce.persistencia.ResenaDAO;
-import java.io.IOException;
-import java.io.PrintWriter;
+import com.mycompany.cbras_ecommerce.util.JwtUtil;
+import io.jsonwebtoken.Claims;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
+import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import java.io.IOException;
 
 /**
- *
- * @author Alberto Jimenez
+ * Servlet para gestión de reseñas y calificaciones (req. 7).
  */
 @WebServlet(name = "ResenaServlet", urlPatterns = {"/Resena"})
 public class ResenaServlet extends HttpServlet {
 
-    /**
-     * Processes requests for both HTTP <code>GET</code> and <code>POST</code>
-     * methods.
-     *
-     * @param request servlet request
-     * @param response servlet response
-     * @throws ServletException if a servlet-specific error occurs
-     * @throws IOException if an I/O error occurs
-     */
-    protected void processRequest(HttpServletRequest request, HttpServletResponse response)
+    @Override
+    protected void doPost(HttpServletRequest req, HttpServletResponse res)
             throws ServletException, IOException {
-        response.setContentType("text/html;charset=UTF-8");
-        try (PrintWriter out = response.getWriter()) {
-            /* TODO output your page here. You may use following sample code. */
-            out.println("<!DOCTYPE html>");
-            out.println("<html>");
-            out.println("<head>");
-            out.println("<title>Servlet ResenaServlet</title>");
-            out.println("</head>");
-            out.println("<body>");
-            out.println("<h1>Servlet ResenaServlet at " + request.getContextPath() + "</h1>");
-            out.println("</body>");
-            out.println("</html>");
+        String accion = req.getParameter("accion");
+        ResenaDAO dao = new ResenaDAO();
+
+        if ("agregar".equals(accion)) {
+            // Solo usuarios autenticados pueden dejar reseñas (req. 8.3)
+            Claims claims = obtenerClaims(req);
+            if (claims == null) {
+                res.sendRedirect("login.jsp?error=sesion_expirada");
+                return;
+            }
+            try {
+                int idUsuario = Integer.parseInt(claims.getSubject());
+                int idProducto = Integer.parseInt(req.getParameter("idProducto"));
+                int calificacion = Integer.parseInt(req.getParameter("calificacion"));
+                String comentario = req.getParameter("comentario");
+
+                boolean ok = dao.agregar(idProducto, idUsuario, calificacion, comentario);
+                res.sendRedirect("detalles.jsp?id=" + idProducto + "&resena=" + (ok ? "exito" : "error"));
+            } catch (Exception e) {
+                res.sendRedirect("catalogo.jsp?error=resena");
+            }
+
+        } else if ("eliminar".equals(accion)) {
+            try {
+                int idResena = Integer.parseInt(req.getParameter("idResena"));
+                boolean ok = dao.eliminar(idResena);
+                res.sendRedirect("admin_resenas.jsp?mensaje=" + (ok ? "eliminado" : "error"));
+            } catch (Exception e) {
+                res.sendRedirect("admin_resenas.jsp?error=formato");
+            }
+        } else {
+            res.sendRedirect("index.jsp");
         }
     }
 
-    // <editor-fold defaultstate="collapsed" desc="HttpServlet methods. Click on the + sign on the left to edit the code.">
-    /**
-     * Handles the HTTP <code>GET</code> method.
-     *
-     * @param request servlet request
-     * @param response servlet response
-     * @throws ServletException if a servlet-specific error occurs
-     * @throws IOException if an I/O error occurs
-     */
     @Override
-    protected void doGet(HttpServletRequest request, HttpServletResponse response)
+    protected void doGet(HttpServletRequest req, HttpServletResponse res)
             throws ServletException, IOException {
-        processRequest(request, response);
+        res.sendRedirect("index.jsp");
     }
 
-    /**
-     * Handles the HTTP <code>POST</code> method.
-     *
-     * @param request servlet request
-     * @param response servlet response
-     * @throws ServletException if a servlet-specific error occurs
-     * @throws IOException if an I/O error occurs
-     */
-    @Override
-    protected void doPost(HttpServletRequest request, HttpServletResponse response)
-            throws ServletException, IOException {
-        String accion = request.getParameter("accion");
-
-        if ("eliminar".equals(accion)) {
-            try {
-                int idResena = Integer.parseInt(request.getParameter("idResena"));
-
-                ResenaDAO dao = new ResenaDAO();
-                boolean exito = dao.eliminar(idResena);
-
-                if (exito) {
-                    response.sendRedirect("admin_resenas.jsp?mensaje=eliminado");
-                } else {
-                    response.sendRedirect("admin_resenas.jsp?error=bd");
+    private Claims obtenerClaims(HttpServletRequest req) {
+        if (req.getCookies() != null) {
+            for (Cookie c : req.getCookies()) {
+                if ("jwt".equals(c.getName())) {
+                    return JwtUtil.parsearToken(c.getValue());
                 }
-            } catch (Exception e) {
-                response.sendRedirect("admin_resenas.jsp?error=formato");
             }
         }
+        return null;
     }
-
-    /**
-     * Returns a short description of the servlet.
-     *
-     * @return a String containing servlet description
-     */
-    @Override
-    public String getServletInfo() {
-        return "Short description";
-    }// </editor-fold>
-
 }

@@ -1,100 +1,61 @@
 @import url(global.css);
 
-.main-content {
-    grid-area: content;
-    padding: 40px 60px;
+.detail-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2rem;
+    margin-bottom: 2rem;
 }
-
-.main-content h1 {
+.detail-grid img {
+    width: 100%;
+    border-radius: 8px;
+    box-shadow: 0 2px 8px rgba(0,0,0,.1);
+    max-height: 400px;
+    object-fit: cover;
+}
+.detail-info h1 {
+    font-size: 1.6rem;
+    margin-bottom: 0.5rem;
+}
+.detail-price {
     font-size: 2rem;
-    margin-bottom: 20px;
+    font-weight: 700;
+    color: var(--primary);
+    margin-bottom: 1rem;
 }
-
-.product-name {
-    font-size: 1.5rem;
-    margin-bottom: 30px;
-    font-weight: bold;
-}
-
-.product-detail-container {
+.qty-control {
     display: flex;
-    gap: 40px;
-    margin-bottom: 50px;
-    align-items: flex-start;
-}
-
-.product-image-placeholder {
-    width: 300px;
-    height: 300px;
-    border: 2px solid #000;
-    border-radius: 25px;
-    display: flex;
-    justify-content: center;
     align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
 }
-
-.product-image-placeholder img {
-    width: 200px;
-    opacity: 0.8;
-}
-
-.info-section {
-    max-width: 450px;
-}
-
-.info-section h3 {
-    font-size: 1.2rem;
-    margin-bottom: 10px;
-}
-
-.info-section p {
-    line-height: 1.5;
-    margin-bottom: 20px;
-}
-
-.data-label {
-    font-weight: bold;
-    display: block;
-    margin-bottom: 15px;
-    font-size: 1.1rem;
-}
-
-.reviews-section {
-    margin-top: 40px;
-    border-top: 1px solid transparent;
-}
-
-.reviews-section h3 {
-    margin-bottom: 20px;
-}
-
-.review-item {
-    margin-bottom: 20px;
-}
-
-.review-user {
-    font-weight: 500;
-    display: block;
-}
-
-.review-text {
-    margin-top: 5px;
-}
-
-.footer-actions {
-    display: flex;
-    justify-content: flex-end;
-    margin-top: 20px;
-}
-
-.btn-back {
-    background-color: var(--bg-btn);
-    color: var(--white);
-    padding: 12px 30px;
-    border: none;
-    border-radius: 20px;
-    font-size: 0.9rem;
-    font-weight: bold;
-    text-decoration: none;
+.qty-btn {
+    width: 32px;
+    height: 32px;
+    border: 1px solid #d1d5db;
+    border-radius: 4px;
+    background: #f3f4f6;
     cursor: pointer;
+    font-size: 1rem;
+}
+.qty-input {
+    width: 60px;
+    text-align: center;
+    border: 1px solid #d1d5db;
+    border-radius: 4px;
+    padding: 4px;
+}
+.resena-card {
+    background: #f9fafb;
+    border-radius: 8px;
+    padding: 1rem;
+    margin-bottom: 0.75rem;
+}
+.star-rating {
+    color: #f59e0b;
+}
+@media (max-width:768px) {
+    .detail-grid {
+        grid-template-columns: 1fr;
+    }
 }

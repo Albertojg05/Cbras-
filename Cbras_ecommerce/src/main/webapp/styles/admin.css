@@ -1,30 +1,34 @@
 @import url(global.css);
 
-.main-content {
-    grid-area: content;
-    padding: 50px 60px;
+.admin-grid {
+    display:grid;
+    grid-template-columns:repeat(auto-fill,minmax(200px,1fr));
+    gap:1.5rem;
 }
-
-.main-content h1 {
-    font-size: 2rem;
-    margin-bottom: 50px;
+.admin-card {
+    background:#fff;
+    border-radius:12px;
+    padding:1.5rem;
+    text-align:center;
+    box-shadow:0 2px 8px rgba(0,0,0,.08);
+    text-decoration:none;
+    color:#1f2937;
+    transition:transform .2s, box-shadow .2s;
+    border-top:4px solid var(--primary);
 }
-
-.admin-actions {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 16px;
-    margin-top: 40px;
+.admin-card:hover {
+    transform:translateY(-4px);
+    box-shadow:0 8px 24px rgba(0,0,0,.12);
 }
-
-.admin-btn {
-    background-color: var(--bg-btn);
-    color: var(--white);
-    min-width: 170px;
-    padding: 12px 24px;
-    border-radius: 25px;
-    text-align: center;
-    text-decoration: none;
-    font-weight: bold;
+.admin-card .icon {
+    font-size:2.5rem;
+    margin-bottom:.75rem;
+}
+.admin-card h3 {
+    font-size:1rem;
+    margin-bottom:.3rem;
+}
+.admin-card p  {
+    font-size:.8rem;
+    color:#6b7280;
 }

@@ -1,74 +1,46 @@
 @import url(global.css);
 
-.main-content {
-    grid-area: content;
-    padding: 60px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
+.success-banner {
+    text-align:center;
+    padding:2.5rem;
+    background:linear-gradient(135deg,#d1fae5,#a7f3d0);
+    border-radius:12px;
+    margin-bottom:2rem;
 }
-
-.main-content h1 {
-    align-self: flex-start;
-    font-size: 2rem;
-    margin-bottom: 40px;
+.success-icon   {
+    font-size:4rem;
+    margin-bottom:0.75rem;
 }
-
-.confirmation-card {
-    background-color: var(--white);
-    width: 100%;
-    max-width: 700px;
-    padding: 50px;
-    border-radius: 20px;
-    text-align: center;
-    box-shadow: 0 4px 20px rgba(0,0,0,0.03);
+.success-banner h1 {
+    color:#065f46;
+    font-size:1.8rem;
 }
-
-.confirmation-card h2 {
-    font-size: 2.2rem;
-    margin-bottom: 40px;
+.success-banner p  {
+    color:#047857;
+    margin-top:.5rem;
 }
-
-.order-details {
-    background-color: var(--bg);
-    padding: 30px;
-    border-radius: 15px;
-    margin-bottom: 40px;
-    text-align: left;
+.order-number {
+    background:#fff;
+    border:2px dashed #10b981;
+    border-radius:8px;
+    padding:1rem 1.5rem;
+    text-align:center;
+    margin:1rem auto;
+    max-width:300px;
 }
-
+.order-number span {
+    font-size:1.5rem;
+    font-weight:700;
+    color: var(--primary);
+    display:block;
+}
 .detail-row {
-    display: flex;
-    justify-content: space-between;
-    margin-bottom: 15px;
-    font-size: 1rem;
+    display:flex;
+    justify-content:space-between;
+    padding:0.5rem 0;
+    border-bottom:1px solid #f3f4f6;
+    font-size:.9rem;
 }
-
 .detail-row:last-child {
-    margin-bottom: 0;
-}
-
-.detail-label {
-    color: var(--text-main);
-}
-
-.detail-value {
-    font-weight: bold;
-}
-
-.btn-home {
-    background-color: var(--pay-btn);
-    color: var(--white);
-    padding: 12px 40px;
-    border: none;
-    border-radius: 25px;
-    font-size: 1rem;
-    font-weight: bold;
-    text-decoration: none;
-    display: inline-block;
-    transition: opacity 0.3s;
-}
-
-.btn-home:hover {
-    opacity: 0.9;
+    border-bottom:none;
 }

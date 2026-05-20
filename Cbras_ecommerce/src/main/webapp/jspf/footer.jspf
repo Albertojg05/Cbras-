@@ -1,3 +1,5 @@
-<%-- any content can be specified here e.g.: --%>
-<hr>
-Aplicaciones Web  Unidad 2
+<%-- Fragmento: footer.jspf --%>
+<div class="footer-content">
+    <p>&copy; 2025 Cbras+ &mdash; Tienda de Ropa. ITSON &mdash; Aplicaciones Web.</p>
+    <p class="footer-team">Desarrollado por: Alberto Jimenez Garci­a (252595) &bull; Joel Ruben Borbon Reyes (203829) &bull; David Duarte Esquer (228615)</p>
+</div>

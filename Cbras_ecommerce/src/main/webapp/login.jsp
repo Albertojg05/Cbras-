@@ -1,62 +1,48 @@
-<%-- 
-    Document   : login
-    Created on : 28 mar 2026, 8:56:26 p.m.
-    Author     : Alberto Jimenez
---%>
-
 <%@page contentType="text/html" pageEncoding="UTF-8"%>
 <!DOCTYPE html>
 <html lang="es">
     <head>
         <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <title>Cbras+ | Iniciar Sesión</title>
-        <link rel="stylesheet" href="./styles/login.css">
+        <link rel="stylesheet" href="styles/login.css">
     </head>
-
     <body>
+        <div class="login-box">
+            <div class="login-logo"> Cbras+</div>
+            <h2>Iniciar Sesión</h2>
 
-        <div class="container">
-            <header class="top-header">
-                <%@include  file="./jspf/header.jspf"%>
-            </header>
+            <% if ("sesion_requerida".equals(request.getParameter("error"))) { %>
+            <div class="alert alert-warning">Debes iniciar sesión para continuar.</div>
+            <% } else if ("acceso_denegado".equals(request.getParameter("error"))) { %>
+            <div class="alert alert-danger">Acceso denegado. Se requieren permisos de administrador.</div>
+            <% } else if ("sesion_expirada".equals(request.getParameter("error"))) { %>
+            <div class="alert alert-warning">Tu sesión ha expirado. Por favor inicia sesión de nuevo.</div>
+            <% } %>
+            <% if ("true".equals(request.getParameter("logout"))) { %>
+            <div class="alert alert-success">Sesión cerrada correctamente.</div>
+            <% } %>
+            <% if ("exito".equals(request.getParameter("registro"))) { %>
+            <div class="alert alert-success">¡Registro exitoso! Ya puedes iniciar sesión.</div>
+            <% } %>
+            <% if (request.getAttribute("error") != null) {%>
+            <div class="alert alert-danger"><%= request.getAttribute("error")%></div>
+            <% }%>
 
-            <aside class="sidebar">
-                <%@include file="./jspf/sidebar.jspf" %>
-            </aside>
-
-            <main class="main-content">
-                <h1>Iniciar Sesión</h1>
-
-                <div class="login-form-container">
-                    <% if (request.getAttribute("error") != null) {%>
-                    <p style="color: red; text-align: center;"><%= request.getAttribute("error")%></p>
-                    <% }%>
-
-                    <form action="Login" method="POST">
-                        <div class="form-group">
-                            <label for="email">Correo Electrónico</label>
-                            <input type="email" id="email" name="correo" class="form-input" placeholder="example@gmail.com" required>
-                        </div>
-
-                        <div class="form-group">
-                            <label for="password">Contraseña</label>
-                            <input type="password" id="password" name="password" class="form-input" placeholder="password" required>
-                        </div>
-
-                        <button type="submit" class="btn-login">Iniciar Sesión</button>
-
-                        <div class="login-links">
-                            <a href="registro.jsp">Registrarse</a>
-                            <a href="index.html" style="margin-top: 10px; color: var(--gray-text);">Regresar al inicio</a>
-                        </div>
-                    </form>
+            <form action="Login" method="POST">
+                <div class="form-group">
+                    <label for="correo">Correo electrónico</label>
+                    <input type="email" id="correo" name="correo" class="form-control" required placeholder="tucorreo@email.com">
                 </div>
-            </main>
-
-            <footer class="footer">
-                <%@include file="./jspf/footer.jspf"%>
-            </footer>
+                <div class="form-group">
+                    <label for="password">Contraseña</label>
+                    <input type="password" id="password" name="password" class="form-control" required placeholder="••••••••">
+                </div>
+                <button type="submit" class="btn btn-primary" style="width:100%; margin-top:0.5rem;">Iniciar Sesión</button>
+            </form>
+            <p style="text-align:center; margin-top:1.2rem; font-size:0.9rem; color:#6b7280;">
+                ¿No tienes cuenta? <a href="registro.jsp" style="color:#000000; font-weight:600;">Regístrate aquí</a>
+            </p>
         </div>
-
     </body>
 </html>

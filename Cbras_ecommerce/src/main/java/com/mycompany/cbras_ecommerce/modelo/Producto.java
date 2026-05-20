@@ -1,12 +1,7 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package com.mycompany.cbras_ecommerce.modelo;
 
 /**
- *
- * @author Alberto Jimenez
+ * Representa un producto del catálogo.
  */
 public class Producto {
 
@@ -16,6 +11,8 @@ public class Producto {
     private double precio;
     private int stock;
     private String urlImagen;
+    private int idCategoria;
+    private String nombreCategoria;
 
     public Producto() {
     }
@@ -66,5 +63,21 @@ public class Producto {
 
     public void setUrlImagen(String urlImagen) {
         this.urlImagen = urlImagen;
+    }
+
+    public int getIdCategoria() {
+        return idCategoria;
+    }
+
+    public void setIdCategoria(int idCategoria) {
+        this.idCategoria = idCategoria;
+    }
+
+    public String getNombreCategoria() {
+        return nombreCategoria;
+    }
+
+    public void setNombreCategoria(String nombreCategoria) {
+        this.nombreCategoria = nombreCategoria;
     }
 }

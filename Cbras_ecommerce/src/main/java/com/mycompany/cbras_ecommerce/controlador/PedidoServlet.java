@@ -1,124 +1,93 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/JSP_Servlet/Servlet.java to edit this template
- */
 package com.mycompany.cbras_ecommerce.controlador;
 
 import com.mycompany.cbras_ecommerce.persistencia.PedidoDAO;
-import java.io.IOException;
-import java.io.PrintWriter;
+import com.mycompany.cbras_ecommerce.util.JwtUtil;
+import io.jsonwebtoken.Claims;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
+import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import java.io.IOException;
 
 /**
- *
- * @author Alberto Jimenez
+ * Servlet para gestión de pedidos (req. 4, 6).
  */
 @WebServlet(name = "PedidoServlet", urlPatterns = {"/Pedido"})
 public class PedidoServlet extends HttpServlet {
 
-    private PedidoDAO pedidoDAO = new PedidoDAO();
+    private final PedidoDAO pedidoDAO = new PedidoDAO();
 
-    /**
-     * Processes requests for both HTTP <code>GET</code> and <code>POST</code>
-     * methods.
-     *
-     * @param request servlet request
-     * @param response servlet response
-     * @throws ServletException if a servlet-specific error occurs
-     * @throws IOException if an I/O error occurs
-     */
-    protected void processRequest(HttpServletRequest request, HttpServletResponse response)
+    @Override
+    protected void doGet(HttpServletRequest req, HttpServletResponse res)
             throws ServletException, IOException {
-        response.setContentType("text/html;charset=UTF-8");
-        try (PrintWriter out = response.getWriter()) {
-            /* TODO output your page here. You may use following sample code. */
-            out.println("<!DOCTYPE html>");
-            out.println("<html>");
-            out.println("<head>");
-            out.println("<title>Servlet PedidoServlet</title>");
-            out.println("</head>");
-            out.println("<body>");
-            out.println("<h1>Servlet PedidoServlet at " + request.getContextPath() + "</h1>");
-            out.println("</body>");
-            out.println("</html>");
-        }
+        res.sendRedirect("pedidos.jsp");
     }
 
-    // <editor-fold defaultstate="collapsed" desc="HttpServlet methods. Click on the + sign on the left to edit the code.">
-    /**
-     * Handles the HTTP <code>GET</code> method.
-     *
-     * @param request servlet request
-     * @param response servlet response
-     * @throws ServletException if a servlet-specific error occurs
-     * @throws IOException if an I/O error occurs
-     */
     @Override
-    protected void doGet(HttpServletRequest request, HttpServletResponse response)
+    protected void doPost(HttpServletRequest req, HttpServletResponse res)
             throws ServletException, IOException {
-        processRequest(request, response);
-    }
-
-    /**
-     * Handles the HTTP <code>POST</code> method.
-     *
-     * @param request servlet request
-     * @param response servlet response
-     * @throws ServletException if a servlet-specific error occurs
-     * @throws IOException if an I/O error occurs
-     */
-    @Override
-    protected void doPost(HttpServletRequest request, HttpServletResponse response)
-            throws ServletException, IOException {
-        String accion = request.getParameter("accion");
-        String origen = request.getParameter("origen");
+        String accion = req.getParameter("accion");
+        String origen = req.getParameter("origen");
 
         if ("cambiar_estado".equals(accion)) {
-            int id = Integer.parseInt(request.getParameter("idPedido"));
-            String actual = request.getParameter("estadoActual");
-            String nuevo = "Pendiente";
-
-            if ("Pendiente".equals(actual)) {
-                nuevo = "Enviado";
-            } else if ("Enviado".equals(actual)) {
-                nuevo = "Entregado";
-            } else if ("Entregado".equals(actual)) {
-                nuevo = "Pendiente";
-            }
-
+            int id = Integer.parseInt(req.getParameter("idPedido"));
+            String actual = req.getParameter("estadoActual");
+            String nuevo = avanzarEstado(actual);
             pedidoDAO.actualizarEstado(id, nuevo);
 
             if ("detalles".equals(origen)) {
-                response.sendRedirect("detalles_pedido.jsp?id=" + id);
+                res.sendRedirect("detalles_pedido.jsp?id=" + id);
             } else {
-                response.sendRedirect("pedidos.jsp");
+                res.sendRedirect("pedidos.jsp");
             }
+
         } else if ("finalizar_compra".equals(accion)) {
-            int idUsuario = Integer.parseInt(request.getParameter("idUsuario"));
-            int idDireccion = Integer.parseInt(request.getParameter("idDireccion"));
-
-            boolean exito = pedidoDAO.insertarPedidoDesdeCarrito(idUsuario, idDireccion);
-
-            if (exito) {
-                response.sendRedirect("confirmacion.jsp?mensaje=exito");
-            } else {
-                response.sendRedirect("carrito.jsp?error=compra");
+            // Obtener idUsuario desde JWT (stateless)
+            Claims claims = obtenerClaims(req);
+            if (claims == null) {
+                res.sendRedirect("login.jsp?error=sesion_expirada");
+                return;
             }
+            int idUsuario = Integer.parseInt(claims.getSubject());
+            int idDireccion = Integer.parseInt(req.getParameter("idDireccion"));
+            String metodoPago = req.getParameter("metodoPago");
+            if (metodoPago == null || metodoPago.isBlank()) {
+                metodoPago = "Tarjeta";
+            }
+
+            int idPedido = pedidoDAO.insertarPedidoDesdeCarrito(idUsuario, idDireccion, metodoPago);
+
+            if (idPedido > 0) {
+                res.sendRedirect("confirmacion.jsp?pedido=" + idPedido);
+            } else {
+                res.sendRedirect("carrito.jsp?error=compra");
+            }
+        } else {
+            res.sendRedirect("pedidos.jsp");
         }
     }
 
-    /**
-     * Returns a short description of the servlet.
-     *
-     * @return a String containing servlet description
-     */
-    @Override
-    public String getServletInfo() {
-        return "Short description";
-    }// </editor-fold>
+    private String avanzarEstado(String actual) {
+        return switch (actual == null ? "" : actual) {
+            case "Pendiente" ->
+                "Enviado";
+            case "Enviado" ->
+                "Entregado";
+            default ->
+                "Pendiente";
+        };
+    }
 
+    private Claims obtenerClaims(HttpServletRequest req) {
+        if (req.getCookies() != null) {
+            for (Cookie c : req.getCookies()) {
+                if ("jwt".equals(c.getName())) {
+                    return JwtUtil.parsearToken(c.getValue());
+                }
+            }
+        }
+        return null;
+    }
 }

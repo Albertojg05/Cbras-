@@ -35,14 +35,13 @@
     <head>
         <meta charset="UTF-8">
         <title>Cbras+ | Detalles del Pedido</title>
-        <link rel="stylesheet" href="styles/detalles_pedido.css">
+        <link rel="stylesheet" href="styles/detalles_pedido.css?v=2.0">
     </head>
 
     <body>
-
         <div class="container">
             <header class="top-header">
-                <%@include  file="./jspf/header.jspf"%>
+                <%@include file="./jspf/header.jspf"%>
             </header>
 
             <aside class="sidebar">
@@ -65,21 +64,23 @@
                                 double subtotalProducto = d.getCantidad() * d.getPrecioUnitario();
                                 granTotal += subtotalProducto;
                     %>
-                    <div class="item-row" style="border-bottom: 1px solid #eee; padding: 10px 0;">
+                    <div class="item-row">
                         <div class="item-info">
-                            <span class="item-name" style="font-weight: bold; display: block;"><%= d.getNombreProducto()%></span>
-                            <span class="item-qty" style="color: #666;">Cantidad: <%= d.getCantidad()%></span>
+                            <span class="item-name"><%= d.getNombreProducto()%></span>
+                            <span class="item-qty">Cantidad: <%= d.getCantidad()%></span>
                         </div>
-                        <div style="text-align: right;">
-                            <span class="item-price" style="display: block;">$ <%= String.format("%.2f", d.getPrecioUnitario())%> c/u</span>
-                            <span style="font-weight: bold;">Subtotal: $ <%= String.format("%.2f", subtotalProducto)%></span>
+                        <div class="item-price-info">
+                            <span class="item-price">$ <%= String.format("%.2f", d.getPrecioUnitario())%> c/u</span>
+                            <span class="item-subtotal">Subtotal: $ <%= String.format("%.2f", subtotalProducto)%></span>
                         </div>
                     </div>
                     <%
                         }
                     } else {
                     %>
-                    <p style="text-align:center; padding: 20px;">Este pedido no tiene productos registrados (revisa la tabla detalles_pedidos).</p>
+                    <div class="empty-state">
+                        <p>Este pedido no tiene productos registrados (revisa la tabla detalles_pedidos).</p>
+                    </div>
                     <% }%>
                 </section>
 
@@ -92,7 +93,7 @@
                             <strong>Dirección:</strong> Calle Ejemplo #123, Sonora.
                         </p>
                     </div>
-                            
+
                     <div class="summary-box">
                         <h3>Resumen de pago</h3>
                         <p class="summary-text">
@@ -114,6 +115,5 @@
                 <%@include file="./jspf/footer.jspf"%>
             </footer>
         </div>
-
     </body>
 </html>

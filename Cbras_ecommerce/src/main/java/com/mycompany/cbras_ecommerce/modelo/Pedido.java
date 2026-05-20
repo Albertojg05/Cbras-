@@ -1,16 +1,12 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package com.mycompany.cbras_ecommerce.modelo;
 
+import java.io.Serializable;
 import java.sql.Timestamp;
 
 /**
- *
- * @author Alberto Jimenez
+ * Representa un pedido realizado por un usuario.
  */
-public class Pedido {
+public class Pedido implements Serializable {
 
     private int idPedido;
     private int idUsuario;
@@ -18,6 +14,7 @@ public class Pedido {
     private Timestamp fechaPedido;
     private double total;
     private String estado;
+    private String metodoPago;
     private String nombreUsuario;
 
     public Pedido() {
@@ -46,9 +43,7 @@ public class Pedido {
     public void setIdDireccion(int idDireccion) {
         this.idDireccion = idDireccion;
     }
-    
-    
-    
+
     public Timestamp getFechaPedido() {
         return fechaPedido;
     }
@@ -71,6 +66,14 @@ public class Pedido {
 
     public void setEstado(String estado) {
         this.estado = estado;
+    }
+
+    public String getMetodoPago() {
+        return metodoPago;
+    }
+
+    public void setMetodoPago(String metodoPago) {
+        this.metodoPago = metodoPago;
     }
 
     public String getNombreUsuario() {

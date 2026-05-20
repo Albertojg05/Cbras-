@@ -12,12 +12,12 @@ import java.sql.SQLException;
  *
  * @author Alberto Jimenez
  */
-
 public class ConexionBD {
+
     private static final String URL = "jdbc:mysql://localhost:3306/cbras_db?zeroDateTimeBehavior=CONVERT_TO_NULL";
     private static final String USUARIO = "root";
     private static final String PASSWORD = "ITSON";
-    
+
     static {
         try {
             Class.forName("com.mysql.cj.jdbc.Driver");
@@ -25,7 +25,7 @@ public class ConexionBD {
             System.err.println("Error cargando driver: " + e.getMessage());
         }
     }
-    
+
     public static Connection obtenerConexion() throws SQLException {
         return DriverManager.getConnection(URL, USUARIO, PASSWORD);
     }

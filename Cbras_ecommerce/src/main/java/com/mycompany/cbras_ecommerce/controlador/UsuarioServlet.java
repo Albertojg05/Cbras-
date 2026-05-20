@@ -1,155 +1,158 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/JSP_Servlet/Servlet.java to edit this template
- */
 package com.mycompany.cbras_ecommerce.controlador;
 
 import com.mycompany.cbras_ecommerce.modelo.Usuario;
 import com.mycompany.cbras_ecommerce.persistencia.UsuarioDAO;
-import java.io.IOException;
-import java.io.PrintWriter;
+import com.mycompany.cbras_ecommerce.util.JwtUtil;
+import io.jsonwebtoken.Claims;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
+import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-import jakarta.servlet.http.HttpSession;
+import java.io.IOException;
 
 /**
- *
- * @author Alberto Jimenez
+ * Servlet de gestión de usuarios (req. 1.1, 1.3).
  */
 @WebServlet(name = "UsuarioServlet", urlPatterns = {"/Usuario"})
 public class UsuarioServlet extends HttpServlet {
 
-    private UsuarioDAO usuarioDAO = new UsuarioDAO();
+    private final UsuarioDAO usuarioDAO = new UsuarioDAO();
 
-    /**
-     * Processes requests for both HTTP <code>GET</code> and <code>POST</code>
-     * methods.
-     *
-     * @param request servlet request
-     * @param response servlet response
-     * @throws ServletException if a servlet-specific error occurs
-     * @throws IOException if an I/O error occurs
-     */
-    protected void processRequest(HttpServletRequest request, HttpServletResponse response)
+    @Override
+    protected void doPost(HttpServletRequest req, HttpServletResponse res)
             throws ServletException, IOException {
-        response.setContentType("text/html;charset=UTF-8");
-        try (PrintWriter out = response.getWriter()) {
-            /* TODO output your page here. You may use following sample code. */
-            out.println("<!DOCTYPE html>");
-            out.println("<html>");
-            out.println("<head>");
-            out.println("<title>Servlet UsuarioServlet</title>");
-            out.println("</head>");
-            out.println("<body>");
-            out.println("<h1>Servlet UsuarioServlet at " + request.getContextPath() + "</h1>");
-            out.println("</body>");
-            out.println("</html>");
+        String accion = req.getParameter("accion");
+
+        switch (accion == null ? "" : accion) {
+            case "registrar":
+                handleRegistrar(req, res);
+                break;
+            case "eliminar":
+                handleEliminar(req, res);
+                break;
+            case "cambiar_estado":
+                handleCambiarEstado(req, res);
+                break;
+            case "actualizar_perfil":
+                handleActualizarPerfil(req, res);
+                break;
+            case "cambiar_password":
+                handleCambiarPassword(req, res);
+                break;
+            default:
+                res.sendRedirect("admin_usuarios.jsp");
         }
     }
 
-    // <editor-fold defaultstate="collapsed" desc="HttpServlet methods. Click on the + sign on the left to edit the code.">
-    /**
-     * Handles the HTTP <code>GET</code> method.
-     *
-     * @param request servlet request
-     * @param response servlet response
-     * @throws ServletException if a servlet-specific error occurs
-     * @throws IOException if an I/O error occurs
-     */
     @Override
-    protected void doGet(HttpServletRequest request, HttpServletResponse response)
+    protected void doGet(HttpServletRequest req, HttpServletResponse res)
             throws ServletException, IOException {
-        processRequest(request, response);
+        res.sendRedirect("index.jsp");
     }
 
-    /**
-     * Handles the HTTP <code>POST</code> method.
-     *
-     * @param request servlet request
-     * @param response servlet response
-     * @throws ServletException if a servlet-specific error occurs
-     * @throws IOException if an I/O error occurs
-     */
-    @Override
-    protected void doPost(HttpServletRequest request, HttpServletResponse response)
-            throws ServletException, IOException {
-        String accion = request.getParameter("accion");
+    private void handleRegistrar(HttpServletRequest req, HttpServletResponse res)
+            throws IOException {
+        Usuario u = new Usuario();
+        u.setNombre(req.getParameter("fullname"));
+        u.setCorreo(req.getParameter("email"));
+        u.setPassword(req.getParameter("password"));
+        u.setRol("CLIENTE");
+        u.setEstado("Activo");
 
-        if ("registrar".equals(accion)) {
-            Usuario u = new Usuario();
-            u.setNombre(request.getParameter("fullname"));
-            u.setCorreo(request.getParameter("email"));
-            u.setPassword(request.getParameter("password"));
-            u.setRol("CLIENTE");
-            u.setEstado("Activo");
+        String telefono = req.getParameter("telefono");
+        String calle = req.getParameter("calle");
+        String ciudad = req.getParameter("ciudad");
+        String estadoDir = req.getParameter("estado_dir");
+        String cp = req.getParameter("cp");
 
-            String calle = request.getParameter("calle");
-            String ciudad = request.getParameter("ciudad");
-            String estadoDir = request.getParameter("estado_dir");
-            String cp = request.getParameter("cp");
+        boolean exito = usuarioDAO.registrarConDireccion(u, calle, ciudad, estadoDir, cp, telefono);
+        res.sendRedirect(exito ? "login.jsp?registro=exito" : "registro.jsp?error=datos");
+    }
 
-            boolean exito = usuarioDAO.registrarConDireccion(u, calle, ciudad, estadoDir, cp);
+    private void handleEliminar(HttpServletRequest req, HttpServletResponse res)
+            throws IOException {
+        int idUsuario = Integer.parseInt(req.getParameter("idUsuario"));
+        usuarioDAO.eliminar(idUsuario);
+        res.sendRedirect("admin_usuarios.jsp?mensaje=eliminado");
+    }
+
+    private void handleCambiarEstado(HttpServletRequest req, HttpServletResponse res)
+            throws IOException {
+        int idUsuario = Integer.parseInt(req.getParameter("idUsuario"));
+        String estadoActual = req.getParameter("estadoActual");
+        String nuevoEstado = "Activo".equalsIgnoreCase(estadoActual) ? "Inactivo" : "Activo";
+        usuarioDAO.cambiarEstado(idUsuario, nuevoEstado);
+        res.sendRedirect("admin_usuarios.jsp?mensaje=estado_actualizado");
+    }
+
+    private void handleActualizarPerfil(HttpServletRequest req, HttpServletResponse res)
+            throws IOException {
+        try {
+            int id = Integer.parseInt(req.getParameter("idUsuario"));
+            String nombre = req.getParameter("fullname");
+            String telefono = req.getParameter("telefono");
+            String calle = req.getParameter("calle");
+            String ciudad = req.getParameter("ciudad");
+            String estado = req.getParameter("estado_dir");
+            String cp = req.getParameter("cp");
+
+            boolean exito = usuarioDAO.actualizarPerfil(id, nombre, telefono, calle, ciudad, estado, cp);
 
             if (exito) {
-                response.sendRedirect("login.jsp?registro=exito");
-            } else {
-                response.sendRedirect("registro.jsp?error=datos");
-            }
-        } else if ("eliminar".equals(accion)) {
-            int idUsuario = Integer.parseInt(request.getParameter("idUsuario"));
-            usuarioDAO.eliminar(idUsuario);
-            response.sendRedirect("admin_usuarios.jsp?mensaje=eliminado");
-
-        } else if ("cambiar_estado".equals(accion)) {
-            int idUsuario = Integer.parseInt(request.getParameter("idUsuario"));
-            String estadoActual = request.getParameter("estadoActual");
-
-            String nuevoEstado = "Activo".equalsIgnoreCase(estadoActual) ? "Inactivo" : "Activo";
-            usuarioDAO.cambiarEstado(idUsuario, nuevoEstado);
-
-            response.sendRedirect("admin_usuarios.jsp?mensaje=estado_actualizado");
-        } else if ("actualizar_perfil".equals(accion)) {
-            try {
-                int id = Integer.parseInt(request.getParameter("idUsuario"));
-                String nombre = request.getParameter("fullname");
-                String calle = request.getParameter("calle");
-                String ciudad = request.getParameter("ciudad");
-                String estado = request.getParameter("estado_dir");
-                String cp = request.getParameter("cp");
-
-                boolean exito = usuarioDAO.actualizarPerfil(id, nombre, calle, ciudad, estado, cp);
-
-                if (exito) {
-                    Usuario userSession = (Usuario) request.getSession().getAttribute("usuarioLogueado");
-
-                    if (userSession != null) {
-                        userSession.setNombre(nombre);
+                // Renovar el JWT con el nombre actualizado
+                String token = obtenerTokenDeCookie(req);
+                if (token != null) {
+                    Claims claims = JwtUtil.parsearToken(token);
+                    if (claims != null) {
+                        String nuevoToken = JwtUtil.generarToken(id, (String) claims.get("correo"),
+                                (String) claims.get("rol"), nombre);
+                        Cookie c = new Cookie("jwt", nuevoToken);
+                        c.setHttpOnly(true);
+                        c.setPath("/");
+                        c.setMaxAge(8 * 60 * 60);
+                        res.addCookie(c);
                     }
-
-                    response.sendRedirect("perfil.jsp?mensaje=actualizado");
-                } else {
-                    response.sendRedirect("perfil.jsp?error=db");
                 }
-            } catch (Exception e) {
-                e.printStackTrace();
-                response.sendRedirect("perfil.jsp?error=error_inesperado");
+                res.sendRedirect("perfil.jsp?mensaje=actualizado");
+            } else {
+                res.sendRedirect("perfil.jsp?error=db");
             }
-        } else {
-            response.sendRedirect("admin_usuarios.jsp");
+        } catch (Exception e) {
+            e.printStackTrace();
+            res.sendRedirect("perfil.jsp?error=error_inesperado");
         }
     }
 
-    /**
-     * Returns a short description of the servlet.
-     *
-     * @return a String containing servlet description
-     */
-    @Override
-    public String getServletInfo() {
-        return "Short description";
-    }// </editor-fold>
+    private void handleCambiarPassword(HttpServletRequest req, HttpServletResponse res)
+            throws IOException {
+        try {
+            int id = Integer.parseInt(req.getParameter("idUsuario"));
+            String passActual = req.getParameter("passwordActual");
+            String passNuevo = req.getParameter("passwordNuevo");
+            String passConfirm = req.getParameter("passwordConfirm");
 
+            if (!passNuevo.equals(passConfirm)) {
+                res.sendRedirect("perfil.jsp?error=passwords_no_coinciden");
+                return;
+            }
+            boolean exito = usuarioDAO.cambiarPassword(id, passActual, passNuevo);
+            res.sendRedirect(exito ? "perfil.jsp?mensaje=password_actualizado"
+                    : "perfil.jsp?error=password_incorrecto");
+        } catch (Exception e) {
+            res.sendRedirect("perfil.jsp?error=error_inesperado");
+        }
+    }
+
+    private String obtenerTokenDeCookie(HttpServletRequest req) {
+        if (req.getCookies() != null) {
+            for (Cookie c : req.getCookies()) {
+                if ("jwt".equals(c.getName())) {
+                    return c.getValue();
+                }
+            }
+        }
+        return null;
+    }
 }

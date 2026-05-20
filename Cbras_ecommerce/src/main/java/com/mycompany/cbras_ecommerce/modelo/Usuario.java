@@ -1,19 +1,17 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package com.mycompany.cbras_ecommerce.modelo;
 
+import java.io.Serializable;
+
 /**
- *
- * @author Alberto Jimenez
+ * Representa un usuario del sistema (cliente o administrador).
  */
-public class Usuario {
+public class Usuario implements Serializable {
 
     private int id;
     private String nombre;
     private String correo;
     private String password;
+    private String telefono;
     private String estado;
     private String rol;
 
@@ -52,8 +50,20 @@ public class Usuario {
         this.password = password;
     }
 
+    public String getTelefono() {
+        return telefono;
+    }
+
+    public void setTelefono(String telefono) {
+        this.telefono = telefono;
+    }
+
     public String getRol() {
         return rol;
+    }
+
+    public void setRol(String rol) {
+        this.rol = rol;
     }
 
     public String getEstado() {
@@ -62,9 +72,5 @@ public class Usuario {
 
     public void setEstado(String estado) {
         this.estado = estado;
-    }
-
-    public void setRol(String rol) {
-        this.rol = rol;
     }
 }

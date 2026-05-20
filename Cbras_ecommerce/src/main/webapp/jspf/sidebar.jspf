@@ -1,17 +1,50 @@
-<%-- any content can be specified here e.g.: --%>
-<aside>
-    <nav>
-        <a href="index.jsp">Inicio</a>
-        <a href="catalogo.html">Catálogo de productos</a>
-        <a href="carrito.html">Carrito de compras</a>
-        <a href="pedidos.jsp">Gestión de pedidos</a>
-        <a href="admin.jsp">Administrador</a>
+<%-- Fragmento: sidebar.jspf --%>
+<%@page import="com.mycompany.cbras_ecommerce.util.JwtHelper"%>
 
-        <% if (session.getAttribute("usuarioLogueado") != null) { %>
-        <a href="Logout">Cerrar sesión</a>
-        <% } else { %>
-        <a href="login.jsp">Iniciar sesión</a>
-        <% }%>
-    </nav>
-</aside>
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none;">
+    <symbol id="ic-home"    viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></symbol>
+    <symbol id="ic-shop"    viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></symbol>
+    <symbol id="ic-cart"    viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></symbol>
+    <symbol id="ic-orders"  viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/><line x1="9" y1="12" x2="15" y2="12"/><line x1="9" y1="16" x2="13" y2="16"/></symbol>
+    <symbol id="ic-user"    viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></symbol>
+    <symbol id="ic-settings"viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="ic-grid"    viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></symbol>
+    <symbol id="ic-tag"     viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></symbol>
+    <symbol id="ic-package" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="16.5" y1="9.4" x2="7.5" y2="4.21"/><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></symbol>
+    <symbol id="ic-users"   viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+    <symbol id="ic-star"    viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></symbol>
+    <symbol id="ic-logout"  viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></symbol>
+    <symbol id="ic-login"   viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></symbol>
+    <symbol id="ic-register"viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></symbol>
+</svg>
 
+<div class="sidebar-logo">
+    <img src="styles/img/logo.svg" alt="Cbras+">
+    Cbras+
+</div>
+
+<nav class="nav-menu">
+    <a href="index.jsp"    class="nav-link"><svg class="nav-icon"><use href="#ic-home"/></svg> Inicio</a>
+    <a href="catalogo.jsp" class="nav-link"><svg class="nav-icon"><use href="#ic-shop"/></svg> Cat&aacute;logo</a>
+    <% if (JwtHelper.isAuthenticated(request)) { %>
+        <a href="carrito.jsp"         class="nav-link"><svg class="nav-icon"><use href="#ic-cart"/></svg> Mi Carrito</a>
+        <a href="pedidos_usuario.jsp" class="nav-link"><svg class="nav-icon"><use href="#ic-orders"/></svg> Mis Pedidos</a>
+        <a href="perfil.jsp"          class="nav-link"><svg class="nav-icon"><use href="#ic-user"/></svg> Mi Perfil</a>
+        <% if (JwtHelper.isAdmin(request)) { %>
+        <hr class="nav-divider">
+        <span class="nav-section-title">Administraci&oacute;n</span>
+        <a href="admin.jsp"            class="nav-link admin-link"><svg class="nav-icon"><use href="#ic-settings"/></svg> Panel Admin</a>
+        <a href="admin_catalogo.jsp"   class="nav-link admin-link"><svg class="nav-icon"><use href="#ic-grid"/></svg> Cat&aacute;logo</a>
+        <a href="admin_categorias.jsp" class="nav-link admin-link"><svg class="nav-icon"><use href="#ic-tag"/></svg> Categor&iacute;as</a>
+        <a href="pedidos.jsp"          class="nav-link admin-link"><svg class="nav-icon"><use href="#ic-package"/></svg> Pedidos</a>
+        <a href="admin_usuarios.jsp"   class="nav-link admin-link"><svg class="nav-icon"><use href="#ic-users"/></svg> Usuarios</a>
+        <a href="admin_resenas.jsp"    class="nav-link admin-link"><svg class="nav-icon"><use href="#ic-star"/></svg> Rese&ntilde;as</a>
+        <% } %>
+        <hr class="nav-divider">
+        <a href="Logout" class="nav-link logout-link"><svg class="nav-icon"><use href="#ic-logout"/></svg> Cerrar sesi&oacute;n</a>
+    <% } else { %>
+        <hr class="nav-divider">
+        <a href="login.jsp"    class="nav-link"><svg class="nav-icon"><use href="#ic-login"/></svg> Iniciar sesi&oacute;n</a>
+        <a href="registro.jsp" class="nav-link"><svg class="nav-icon"><use href="#ic-register"/></svg> Registrarse</a>
+    <% } %>
+</nav>
